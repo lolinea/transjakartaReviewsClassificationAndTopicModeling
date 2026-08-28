@@ -1,1 +1,2 @@
-/data
+data/labeledUncasefoldDataset.csv
+embeddings/sbert_embeddings.npy
