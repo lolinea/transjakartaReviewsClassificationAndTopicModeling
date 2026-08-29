@@ -1,2 +1,3 @@
 experiment_id,embedding_id,random_state,umap_n_neighbors,umap_n_components,umap_metric,hdbscan_min_cluster_size,hdbscan_metric,vectorizer_ngram_range,vectorizer_min_df,vectorizer_max_features,nr_topics,cv,td,topmost_tc,topmost_td,topmost_quality,outlier_percentage,num_topics
-baseline,sbert,42,15,5,euclidean,50,euclidean,"(1, 1)",3,2000,10,0.46500395254222693,0.8,0.45669025313253714,0.8,0.36535220250602973,62.007504690431524,2
+baseline,sbert,42,15,5,euclidean,50,euclidean,"(1, 1)",3,2000,10,0.4650039525422269,0.8,0.4566902531325371,0.8,0.3653522025060297,62.00750469043152,2
+baseline,indo_sbert,42,15,5,euclidean,50,euclidean,"(1, 1)",3,2000,10,0.4210695851802433,0.8333333333333334,0.48056804210564685,0.8333333333333334,0.4004733684213724,29.831144465290805,3

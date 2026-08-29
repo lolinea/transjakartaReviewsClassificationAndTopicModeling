@@ -84,10 +84,15 @@ def save_experiment_result(
     # 5. Save CSV
     # ----------------------------------
     new_row = pd.DataFrame([csv_record])
-    if csv_path.exists():
+    if csv_path.exists() and csv_path.stat().st_size > 0:
         existing_df = pd.read_csv(csv_path)
 
-        existing = existing_df[existing_df["experiment_id"] != experiment_id]
+        existing = existing_df[
+            ~(
+                (existing_df["experiment_id"] == experiment_id) &
+                (existing_df["embedding_id"] == embedding_id)
+            )
+        ]
         combined = pd.concat([existing, new_row], ignore_index=True)
 
     else:
