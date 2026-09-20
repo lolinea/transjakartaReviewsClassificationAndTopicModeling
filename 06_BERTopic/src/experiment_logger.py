@@ -59,8 +59,10 @@ def save_experiment_result(
         "umap_n_neighbors": umap_params.get("n_neighbors"),
         "umap_n_components": umap_params.get("n_components"),
         "umap_metric": umap_params.get("metric"),
+        "umap_min_dist": umap_params.get("min_dist"),
 
         "hdbscan_min_cluster_size": hdbscan_params.get("min_cluster_size"),
+        "hdbscan_min_samples": hdbscan_params.get("min_samples"),
         "hdbscan_metric": hdbscan_params.get("metric"),
 
         "vectorizer_ngram_range": vectorizer_params.get("ngram_range"),
