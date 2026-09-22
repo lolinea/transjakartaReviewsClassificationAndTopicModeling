@@ -41,6 +41,8 @@ def save_experiment_result(
         "evaluation": evaluation
     }
 
+    experiment = make_json_serializable(experiment)
+
     # ----------------------------------
     # 3. Save JSON
     # ----------------------------------
