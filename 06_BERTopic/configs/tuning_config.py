@@ -12,7 +12,6 @@ bertopic_search_space = {
     },
 
     "vectorizer_configs": {
-        "ngram_range": [(1, 1), (1, 2), (1, 3)],
-        "min_df": [3, 4, 5]
+        "ngram_range": [(1, 1), (1, 2), (1, 3)]
     }
 }
