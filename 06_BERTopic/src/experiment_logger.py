@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import numpy as np
 
 def save_experiment_result(
         experiment_id: str,
@@ -103,3 +104,27 @@ def save_experiment_result(
     combined.to_csv(csv_path, index=False)
     print(f"Saved JSON: {json_path}")
     print(f"Saved CSV: {csv_path}")
+
+def make_json_serializable(obj):
+    """
+    Recursively convert an object to a JSON-serializable format.
+    """
+
+    if isinstance(obj, dict):
+        return {k: make_json_serializable(v) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [make_json_serializable(v) for v in obj]
+    elif isinstance(obj, tuple):
+        return tuple(make_json_serializable(v) for v in obj)
+    elif isinstance(obj, set):
+        return {make_json_serializable(v) for v in obj}
+    elif hasattr(obj, "__dict__"):
+        return make_json_serializable(vars(obj))
+    elif isinstance(obj, np.integer):
+        return int(obj)
+    elif isinstance(obj, np.floating):
+        return float(obj)
+    elif isinstance(obj, np.ndarray):
+        return obj.tolist()
+    else:
+        return obj
