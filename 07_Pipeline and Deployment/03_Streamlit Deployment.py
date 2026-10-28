@@ -52,12 +52,13 @@ def showTopicModelingResults(topicResults):
 
     for i in range(3):
         st.markdown(f"<h2>{i+1}. {topicResults.loc[i, 'summary']}</h2>", unsafe_allow_html=True)
-        st.caption(f"Persentase keluhan dari total ulasan: {topicResults.loc[i, 'weight']}", unsafe_allow_html=True)
+        # st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + "%", unsafe_allow_html=True)
+        st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + f"% ({topicResults.loc[i, 'documentCount']}/{topicResults['documentCount'].sum()} Ulasan)", unsafe_allow_html=True)
         st.caption(f"**Kata Kunci:** {topicResults.loc[i, 'keyword']}")
 
     for i in range(3, len(topicResults)):
         st.markdown(f"<h4>{i+1}. {topicResults.loc[i, 'summary']}</h4>", unsafe_allow_html=True)
-        st.caption(f"Persentase keluhan dari total ulasan: {topicResults.loc[i, 'documentPercentage']}", unsafe_allow_html=True)
+        st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + "%", unsafe_allow_html=True)
         st.caption(f"**Kata Kunci:** {topicResults.loc[i, 'keyword']}")
 
     
@@ -107,6 +108,7 @@ def main():
             st.markdown(f"<h2> 📁 Unggah File untuk Mulai Menganalisa</h2>", unsafe_allow_html=True)
         else:
             showTopicModelingResults(st.session_state.topicResults)
+            # st.dataframe(st.session_state.topicResults)
 
 
 if __name__ == '__main__':
