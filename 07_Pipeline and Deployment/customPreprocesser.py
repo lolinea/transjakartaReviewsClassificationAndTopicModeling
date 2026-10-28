@@ -176,7 +176,7 @@ class SummarizationLLM(BaseEstimator, TransformerMixin):
             }
         )
 
-        topicDf = topicDf.sort_values(by='weight', ascending=False).reset_index(drop=True)
+        topicDf = topicDf.sort_values(by=['documentPercentage', 'weight'], ascending=False).reset_index(drop=True)
 
         return k, topicDf
 

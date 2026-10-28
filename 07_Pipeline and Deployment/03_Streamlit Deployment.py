@@ -52,10 +52,12 @@ def showTopicModelingResults(topicResults):
 
     for i in range(3):
         st.markdown(f"<h2>{i+1}. {topicResults.loc[i, 'summary']}</h2>", unsafe_allow_html=True)
+        st.caption(f"Persentase keluhan dari total ulasan: {topicResults.loc[i, 'weight']}", unsafe_allow_html=True)
         st.caption(f"**Kata Kunci:** {topicResults.loc[i, 'keyword']}")
 
     for i in range(3, len(topicResults)):
         st.markdown(f"<h4>{i+1}. {topicResults.loc[i, 'summary']}</h4>", unsafe_allow_html=True)
+        st.caption(f"Persentase keluhan dari total ulasan: {topicResults.loc[i, 'documentPercentage']}", unsafe_allow_html=True)
         st.caption(f"**Kata Kunci:** {topicResults.loc[i, 'keyword']}")
 
     
