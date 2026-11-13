@@ -13,12 +13,13 @@ from mlx_lm import load, generate
 from fastopic import FASTopic
 
 
-class RemoveNull(BaseEstimator, TransformerMixin):
+class RemoveNullAndDupe(BaseEstimator, TransformerMixin):
     def fit(self, x, y=None):
         return self
 
     def transform(self, x):
-        df = x.dropna(axis=0).reset_index(drop=True);print(len(df))
+        df = x.dropna(axis=0).reset_index(drop=True)
+        df = df.drop_duplicates().reset_index(drop=True)
         return df
 
 class TextPreprocess(BaseEstimator, TransformerMixin):
