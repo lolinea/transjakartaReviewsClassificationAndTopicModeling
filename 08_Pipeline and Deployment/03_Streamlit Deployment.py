@@ -33,6 +33,13 @@ def loadSlangs():
 def loadStemmer():
     return StemmerFactory().create_stemmer()
 
+nltkSetup()
+slangs = loadSlangs()
+stemmer = loadStemmer()
+stopwordsSet = set(stopwords.words('indonesian'))
+
+forbiddenColumns = ['userName', 'score', 'at']
+
 def indoTokenizer(text):
     text = re.sub(r'\d+', ' ', text)
     text = re.sub(r'[^\w\s]', ' ', text)
@@ -52,24 +59,18 @@ def showTopicModelingResults(topicResults):
 
     for i in range(3):
         st.markdown(f"<h2>{i+1}. {topicResults.loc[i, 'summary']}</h2>", unsafe_allow_html=True)
-        # st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + "%", unsafe_allow_html=True)
         st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + f"% ({topicResults.loc[i, 'documentCount']}/{topicResults['documentCount'].sum()} Ulasan)", unsafe_allow_html=True)
         st.caption(f"**Kata Kunci:** {topicResults.loc[i, 'keyword']}")
 
     for i in range(3, len(topicResults)):
         st.markdown(f"<h4>{i+1}. {topicResults.loc[i, 'summary']}</h4>", unsafe_allow_html=True)
-        st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + "%", unsafe_allow_html=True)
+        st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + f"% ({topicResults.loc[i, 'documentCount']}/{topicResults['documentCount'].sum()} Ulasan)", unsafe_allow_html=True)
         st.caption(f"**Kata Kunci:** {topicResults.loc[i, 'keyword']}")
 
     
 def main():
     st.set_page_config(page_title='Prioritas Perbaikan Fitur Aplikasi TJ: Transjakarta', layout='wide')
     st.title('Prioritas Perbaikan Fitur Aplikasi TJ: Transjakarta')
-
-    nltkSetup()
-    slangs = loadSlangs()
-    stemmer = loadStemmer()
-    stopwordsSet = set(stopwords.words('indonesian'))
 
     pipeline, bertDirectory = loadPipeline()
 
@@ -98,8 +99,12 @@ def main():
             if column not in df.columns:
                 st.error('Kolom tidak ditemukan, periksa kembali.')
                 return
+            elif column in forbiddenColumns:
+                st.error('Kolom tidak berisi ulasan, periksa kembali.')
+                return
 
             with st.spinner('Running topic modeling...'):
+                pipeline.named_steps['Preprocess Classification'].column = column
                 pipeline.named_steps['Classification'].column = column
                 st.session_state.topicResults = pipeline.fit_transform(df)
 
@@ -108,7 +113,6 @@ def main():
             st.markdown(f"<h2> 📁 Unggah File untuk Mulai Menganalisa</h2>", unsafe_allow_html=True)
         else:
             showTopicModelingResults(st.session_state.topicResults)
-            # st.dataframe(st.session_state.topicResults)
 
 
 if __name__ == '__main__':
