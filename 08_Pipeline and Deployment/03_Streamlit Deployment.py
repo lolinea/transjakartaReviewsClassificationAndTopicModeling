@@ -150,6 +150,7 @@ def main():
         st.caption('File berisi ulasan aplikasi TJ: Transjakarta yang akan di analisa')
 
         if st.button('Analisa File'):
+            st.session_state.topicResults = None
             if data is None:
                 st.error('Unggah sebuah file.')
             else:
