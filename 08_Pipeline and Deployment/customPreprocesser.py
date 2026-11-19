@@ -23,8 +23,8 @@ class RemoveNullAndDupe(BaseEstimator, TransformerMixin):
         return df
 
 class TextPreprocess(BaseEstimator, TransformerMixin):
-    def __init__(self, column: str = 'content'):
-        self.column = column
+    def __init__(self):
+        self = self
 
     def fit(self, x, y=None):
         return self

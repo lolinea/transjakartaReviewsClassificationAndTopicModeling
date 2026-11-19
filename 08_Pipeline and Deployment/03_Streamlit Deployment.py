@@ -10,6 +10,17 @@ from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 
+tempDf = pd.DataFrame({'content' : [
+    'Baru berapa hari di pakai sudah error, kacaw 🫠', 'Smoga apk ini sukses dan berkualitas serta bermanfaat 🙏👍',
+    'aplikasi nya praktis bikin pengguna nya sangat nyaman apalagi pelayanan yang cepat' ,'Aplikasinya gampang', 
+    'Sering force close saat mau beli tiket harus di ulang bisa 2 atau 3 kali.',
+    'Bus Metrotrans SH1 (SOETTA - KALIDERES) sering tidak update posisi Bus nya, Rute bus nya sering tidak sesuai jalur dan berpindah pindah, Tolong di update supaya lebih Akurat, Terimakasih',
+    'Aplikasinya oke dan sangat membantu buat cek rute TransJakarta. Jadi nggak perlu bingung nunggu bus. Semoga kedepannya makin ditingkatkan lagi fiturnya.',
+    'Alhamdulillah ada transportasi yang nyaman, murah bagi masyarakat. Terima kasih. Jazakumullah Khoir.🙏🏻👍🏻❤️',
+    'Good apply',
+    'tidak bisa daftar, internal server error']})
+csvBytes = tempDf.to_csv(index=False).encode("utf-8")
+
 @st.cache_resource
 def nltkSetup():
     nltk.download('punkt')
@@ -55,18 +66,69 @@ def indoTokenizer(text):
     return preprocessedWord
 
 def showTopicModelingResults(topicResults):
-    st.markdown('# 🚨 Permasalahan pada Aplikasi Transjakarta 🚨')
+    st.markdown("<h1 style='margin-bottom: 0.75rem;'> 🚨 Permasalahan pada Aplikasi Transjakarta 🚨 </h1>", unsafe_allow_html=True)
 
-    for i in range(3):
-        st.markdown(f"<h2>{i+1}. {topicResults.loc[i, 'summary']}</h2>", unsafe_allow_html=True)
-        st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + f"% ({topicResults.loc[i, 'documentCount']}/{topicResults['documentCount'].sum()} Ulasan)", unsafe_allow_html=True)
-        st.caption(f"**Kata Kunci:** {topicResults.loc[i, 'keyword']}")
+    totalDocs = topicResults['documentCount'].sum()
 
-    for i in range(3, len(topicResults)):
-        st.markdown(f"<h4>{i+1}. {topicResults.loc[i, 'summary']}</h4>", unsafe_allow_html=True)
-        st.caption("Persentase keluhan dari total ulasan: %.2f" %(topicResults.loc[i, 'documentPercentage']) + f"% ({topicResults.loc[i, 'documentCount']}/{topicResults['documentCount'].sum()} Ulasan)", unsafe_allow_html=True)
-        st.caption(f"**Kata Kunci:** {topicResults.loc[i, 'keyword']}")
+    for i in range(len(topicResults)): 
+        percent = topicResults.loc[i, 'documentPercentage']
+        summary = f"{i+1}. {topicResults.loc[i, 'summary']}"
+        percentage = f"{percent:.2f}%"
+        count = f"{topicResults.loc[i, 'documentCount']}/{totalDocs} Ulasan"
+        keywords = f"{topicResults.loc[i, 'keyword']}"
 
+        badge = (
+            """<span style = "background-color: #B60000; 
+                           color: white; 
+                           font-size: 1rem;
+                           padding: 2px 6px; 
+                           border-radius: 4px; 
+                           vertical-align: middle;
+                           margin-left: 6px;"> URGENT </span>
+            """
+        )
+
+
+        if ( percent > 40 and i < 3):
+            # st.markdown(f"## :red[{summary}] :red-badge[URGENT]")
+
+            st.markdown(f"""
+                <div style="margin-bottom: 1.25rem; padding-bottom: 0.9rem;">
+                    <div style="color: #fb7c7e; font-size: 2rem; line-height: 1.3;"> 
+                    <strong> {summary} {badge} </strong> </div>
+                    <div style="font-size: 1.5rem;"> 
+                    Persentase keluhan dari total ulasan: <strong>{percentage}</strong> ({count}) </div>
+                    <div style="font-size:1rem; opacity: 0.7;">
+                        <strong> Kata Kunci: </strong> {keywords} </div>
+                </div>
+            """, unsafe_allow_html=True)
+        elif (i < 3):
+        #     st.markdown(f"## :red[{summary_text}]")
+            st.markdown(f"""
+                <div style="margin-bottom: 1.25rem; padding-bottom: 0.9rem;">
+                    <div style="color: #fb7c7e; font-size: 2rem; line-height: 1.3;"> 
+                    <strong> {summary} </strong> </div>
+                    <div style="font-size: 1.5rem;"> 
+                    Persentase keluhan dari total ulasan: <strong>{percentage}</strong> ({count}) </div>
+                    <div style="font-size:1rem; opacity: 0.7;">
+                        <strong> Kata Kunci: </strong> {keywords} </div>
+                </div>
+            """, unsafe_allow_html=True)
+        else:
+        #     st.markdown(f"## {summary_text}")
+            st.markdown(f"""
+                <div style="margin-bottom: 1.25rem; padding-bottom: 0.9rem;">
+                    <div style="font-size: 2rem; line-height: 1.3;"> 
+                    <strong> {summary} </strong> </div>
+                    <div style="font-size: 1.5rem;"> 
+                    Persentase keluhan dari total ulasan: <strong>{percentage}</strong> ({count}) </div>
+                    <div style="font-size:1rem; opacity: 0.7;">
+                        <strong> Kata Kunci: </strong> {keywords} </div>
+                </div>
+            """, unsafe_allow_html=True)
+
+        # st.markdown(f"### Persentase keluhan dari total ulasan: {topicResults.loc[i, 'documentPercentage']:.2f}% ({topicResults.loc[i, 'documentCount']}/{topicResults['documentCount'].sum()} Ulasan)")
+        # st.caption(f"**Kata Kunci:** ")
     
 def main():
     st.set_page_config(page_title='Prioritas Perbaikan Fitur Aplikasi TJ: Transjakarta', layout='wide')
@@ -86,27 +148,36 @@ def main():
     with inputData:
         data = st.file_uploader('Unggah File CSV', type='csv')
         st.caption('File berisi ulasan aplikasi TJ: Transjakarta yang akan di analisa')
-        column = st.text_input('Nama Kolom', value='content')
-        st.caption('Nama kolom yang berisi ulasan dalam file.')
 
         if st.button('Analisa File'):
             if data is None:
                 st.error('Unggah sebuah file.')
-                return
+            else:
+                df = pd.read_csv(data)
+                column = 'content'
 
-            df = pd.read_csv(data)
+                if (column not in df.columns):
+                    st.error('Tidak ditemukan kolom \'content\', pastikan data sesuai dengan format')
+                else:
+                    with st.spinner('Running topic modeling...'):
+                        pipeline.named_steps['Preprocess Classification'].column = column
+                        pipeline.named_steps['Classification'].column = column
+                        st.session_state.topicResults = pipeline.fit_transform(df)
 
-            if column not in df.columns:
-                st.error('Kolom tidak ditemukan, periksa kembali.')
-                return
-            elif column in forbiddenColumns:
-                st.error('Kolom tidak berisi ulasan, periksa kembali.')
-                return
+        st.divider()
 
-            with st.spinner('Running topic modeling...'):
-                pipeline.named_steps['Preprocess Classification'].column = column
-                pipeline.named_steps['Classification'].column = column
-                st.session_state.topicResults = pipeline.fit_transform(df)
+        st.markdown(f"""
+            File ulasan <strong> harus </strong> memiliki kolom bernama <strong><i> content </i></strong> yang berisi ulasan dari aplikasi TJ: Transjakarta. Contoh <i> Template </i>:
+        """, unsafe_allow_html=True)
+
+        st.image("https://cdn.discordapp.com/attachments/807597492941881354/1572798388267647076/Screenshot_2026-11-19_at_09.18.44.png?ex=6affae24&is=6afe5ca4&hm=37cbdbf2eb32f0b7733fda27599af8b1616f04b7abdb0d095e212136c775b042&")
+
+        st.download_button(
+            label="Unduh Template File CSV",
+            data=csvBytes,
+            file_name="FileTemplate.csv",
+            mime="text/csv",
+        )
 
     with outputData:
         if (st.session_state.topicResults is None):
