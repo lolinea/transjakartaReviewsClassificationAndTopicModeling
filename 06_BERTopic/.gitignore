@@ -1,2 +1,4 @@
 data/labeledUncasefoldDataset.csv
-embeddings/sbert_embeddings.npy
+__pycache__/
+*.pyc
+.DS_Store
