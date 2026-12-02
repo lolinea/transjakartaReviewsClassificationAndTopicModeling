@@ -147,7 +147,7 @@ def main():
 
     with inputData:
         data = st.file_uploader('Unggah File CSV', type='csv')
-        st.caption('File berisi ulasan aplikasi TJ: Transjakarta yang akan di analisa')
+        st.caption('File berisi ulasan aplikasi TJ: Transjakarta yang akan di analisa. Pastikan kolom ulasan bernama \'content\' dan sesuai dengan template.')
 
         if st.button('Analisa File'):
             st.session_state.topicResults = None
