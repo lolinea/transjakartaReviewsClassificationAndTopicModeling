@@ -31,7 +31,7 @@ class TextPreprocess(BaseEstimator, TransformerMixin):
 
     def transform(self, x):
         x = x.copy()
-        x['preprocessedContent'] = x[self.column].apply(self.cleanText)
+        x['preprocessedContent'] = x['content'].apply(self.cleanText)
         return x
 
     def cleanText(self, text: str) -> str: 
@@ -186,7 +186,7 @@ class SummarizationLLM(BaseEstimator, TransformerMixin):
                 {
                     'role': 'system',
                     'content': (
-                        'Buatkan rangkuman singkat (maksimal 10 kata) dari kata kunci yang diberikan. Data berupa ulasan negatif atau keluhan pengguna aplikasi Transjakarta, sehingga hasil rangkuman harus selalu menunjukkan masalah. Berikan judul berupa nama topik saja, tanpa tanda petik dan tanpa kata \'Judul:\' di awal.'
+                        'Buatkan rangkuman singkat (maksimal 5 kata) dari kata kunci yang diberikan. Data berupa ulasan negatif atau keluhan pengguna aplikasi Transjakarta, sehingga hasil rangkuman harus selalu menunjukkan masalah. Berikan judul berupa nama topik saja, tanpa tanda petik dan tanpa kata \'Judul:\' di awal.'
                     ),
                 },
                 {'role': 'user', 'content': f'Kata kunci: {key}'}
