@@ -30,7 +30,7 @@ def nltkSetup():
 
 @st.cache_resource
 def loadPipeline():
-    pipeline = joblib.load('pipelineMulti.joblib')
+    pipeline = joblib.load('altMulti.joblib')
     return pipeline, 'indoBertDirectory'
 
 
@@ -126,6 +126,10 @@ def showTopicModelingResults(topicResults):
                         <strong> Kata Kunci: </strong> {keywords} </div>
                 </div>
             """, unsafe_allow_html=True)
+
+        with st.expander("Lihat semua ulasan"):
+            reviewDf = pd.DataFrame({'Ulasan': topicResults.loc[i, 'reviews']})
+            st.dataframe(reviewDf, hide_index=True)
 
         # st.markdown(f"### Persentase keluhan dari total ulasan: {topicResults.loc[i, 'documentPercentage']:.2f}% ({topicResults.loc[i, 'documentCount']}/{topicResults['documentCount'].sum()} Ulasan)")
         # st.caption(f"**Kata Kunci:** ")

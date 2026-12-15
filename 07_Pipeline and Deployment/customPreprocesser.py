@@ -97,7 +97,7 @@ class IndoBERTClassifier(BaseEstimator, TransformerMixin):
         newDf = x.copy()
         newDf['label'] = labeledData
 
-        outputDf = newDf[['preprocessedContent', 'label']].copy()
+        outputDf = newDf[['content', 'preprocessedContent', 'label']].copy()
         outputDf = outputDf[outputDf['label'] == 'negative'].copy().reset_index(drop=True)
 
         return outputDf
@@ -139,7 +139,7 @@ class TopicModeling(BaseEstimator, TransformerMixin):
 
         topWordsList = [[word for word, _ in self.model.get_topic(i, num_top_words=5)] for i in range(k)]
         
-        return self.model, topWordsList, result
+        return self.model, topWordsList, result, x['content'].tolist()
 
 class SummarizationLLM(BaseEstimator, TransformerMixin):
     def __init__(self, llmModel):
@@ -147,7 +147,7 @@ class SummarizationLLM(BaseEstimator, TransformerMixin):
         self.model, self.tokenizer = load(self.llmModel)
 
     def dfPreparation(self, x):
-        model, topWordsList, docTopicDist = x
+        model, topWordsList, docTopicDist, reviews = x
 
         if hasattr(docTopicDist, 'cpu'):
             docTopicDist = docTopicDist.cpu().numpy()
@@ -173,7 +173,8 @@ class SummarizationLLM(BaseEstimator, TransformerMixin):
                 'topic' : topicLabels,
                 'weight' : topicWeights, 
                 'documentCount' : docCounts, 
-                'documentPercentage' : docPercentages
+                'documentPercentage' : docPercentages, 
+                'reviews' : [[text for text, topic in zip(reviews, dominantTopics) if topic == i] for i in range(k)]
             }
         )
 
@@ -226,7 +227,8 @@ class SummarizationLLM(BaseEstimator, TransformerMixin):
                 'keyword' : key, 
                 'weight' : topicDf.loc[i, 'weight'], 
                 'documentCount' : topicDf.loc[i, 'documentCount'], 
-                'documentPercentage' : topicDf.loc[i, 'documentPercentage']
+                'documentPercentage' : topicDf.loc[i, 'documentPercentage'], 
+                'reviews' : topicDf.loc[i, 'reviews']
             }
 
         resultDf = pd.DataFrame(results).T
