@@ -12,7 +12,7 @@ def tokenize_documents(documents, vectorizer):
 
     return [analyzer(doc) for doc in documents]
 
-def get_topic_words(topic_model, top_n_words=40):
+def get_topic_words(topic_model, top_n_words=15):
     """
     Extract the top words for each non-outlier topic in the BERTopic model.
     """
@@ -96,7 +96,7 @@ def evaluate_bertopic(
         topic_model,
         documents,
         topics,
-        top_n_words=40
+        top_n_words=15
 ):
     """
     Run the complete BERTopic evaluation pipeline
@@ -121,5 +121,6 @@ def evaluate_bertopic(
         "topmost_td": topmost_scores["td"],
         "topmost_quality": topmost_scores["quality"],
         "outlier_percentage": outlier_percentage,
-        "num_topics": len(topic_words)
+        "num_topics": len(topic_words),
+        "top_n_words": top_n_words
     }
