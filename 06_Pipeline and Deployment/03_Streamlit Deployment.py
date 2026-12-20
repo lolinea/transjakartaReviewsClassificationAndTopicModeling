@@ -10,6 +10,8 @@ from nltk.tokenize import word_tokenize
 from nltk.corpus import stopwords
 from Sastrawi.Stemmer.StemmerFactory import StemmerFactory
 
+from requirements.customPreprocesser import SummarizationLLM
+
 tempDf = pd.DataFrame({'content' : [
     'Baru berapa hari di pakai sudah error, kacaw 🫠', 'Smoga apk ini sukses dan berkualitas serta bermanfaat 🙏👍',
     'aplikasi nya praktis bikin pengguna nya sangat nyaman apalagi pelayanan yang cepat' ,'Aplikasinya gampang', 
@@ -30,13 +32,17 @@ def nltkSetup():
 
 @st.cache_resource
 def loadPipeline():
-    pipeline = joblib.load('pipelineMulti.joblib')
-    return pipeline, 'indoBertDirectory'
+    pipeline = joblib.load('requirements/pipeline.joblib')
+    return pipeline, 'requirements/indobertDirectorySSLUncasefold'
+
+@st.cache_resource
+def loadSummarizer():
+    return SummarizationLLM(llmModel='mlx-community/Qwen2.5-14B-Instruct-4bit')
 
 
 @st.cache_resource
 def loadSlangs():
-    with open('slangs.json', 'r') as file:
+    with open('00_Dataset/slangs.json', 'r') as file:
         return json.load(file)
 
 
@@ -90,55 +96,48 @@ def showTopicModelingResults(topicResults):
 
 
         if ( percent > 40 and i < 3):
-            # st.markdown(f"## :red[{summary}] :red-badge[URGENT]")
-
             st.markdown(f"""
                 <div style="margin-bottom: 1.25rem; padding-bottom: 0.9rem;">
                     <div style="color: #fb7c7e; font-size: 2rem; line-height: 1.3;"> 
                     <strong> {summary} {badge} </strong> </div>
                     <div style="font-size: 1.5rem;"> 
-                    Persentase keluhan dari total ulasan: <strong>{percentage}</strong> ({count}) </div>
+                    Persentase keluhan dari total keluhan: <strong>{percentage}</strong> ({count}) </div>
                     <div style="font-size:1rem; opacity: 0.7;">
                         <strong> Kata Kunci: </strong> {keywords} </div>
                 </div>
             """, unsafe_allow_html=True)
         elif (i < 3):
-        #     st.markdown(f"## :red[{summary_text}]")
             st.markdown(f"""
                 <div style="margin-bottom: 1.25rem; padding-bottom: 0.9rem;">
                     <div style="color: #fb7c7e; font-size: 2rem; line-height: 1.3;"> 
                     <strong> {summary} </strong> </div>
                     <div style="font-size: 1.5rem;"> 
-                    Persentase keluhan dari total ulasan: <strong>{percentage}</strong> ({count}) </div>
+                    Persentase keluhan dari total keluhan: <strong>{percentage}</strong> ({count}) </div>
                     <div style="font-size:1rem; opacity: 0.7;">
                         <strong> Kata Kunci: </strong> {keywords} </div>
                 </div>
             """, unsafe_allow_html=True)
         else:
-        #     st.markdown(f"## {summary_text}")
             st.markdown(f"""
                 <div style="margin-bottom: 1.25rem; padding-bottom: 0.9rem;">
                     <div style="font-size: 2rem; line-height: 1.3;"> 
                     <strong> {summary} </strong> </div>
                     <div style="font-size: 1.5rem;"> 
-                    Persentase keluhan dari total ulasan: <strong>{percentage}</strong> ({count}) </div>
+                    Persentase keluhan dari total keluhan: <strong>{percentage}</strong> ({count}) </div>
                     <div style="font-size:1rem; opacity: 0.7;">
                         <strong> Kata Kunci: </strong> {keywords} </div>
                 </div>
             """, unsafe_allow_html=True)
-
-        # st.markdown(f"### Persentase keluhan dari total ulasan: {topicResults.loc[i, 'documentPercentage']:.2f}% ({topicResults.loc[i, 'documentCount']}/{topicResults['documentCount'].sum()} Ulasan)")
-        # st.caption(f"**Kata Kunci:** ")
     
 def main():
     st.set_page_config(page_title='Prioritas Perbaikan Fitur Aplikasi TJ: Transjakarta', layout='wide')
     st.title('Prioritas Perbaikan Fitur Aplikasi TJ: Transjakarta')
 
     pipeline, bertDirectory = loadPipeline()
+    summarizer = loadSummarizer()
 
     pipeline.named_steps['Classification'].model_dir = bertDirectory
-    pipeline.named_steps['Topic Modeling'].model_path = './fastopicFinetunedMulti.zip'
-    pipeline.named_steps['LLM Summarization'].model_name = 'mlx-community/Qwen2.5-14B-Instruct-4bit'
+    pipeline.named_steps['Topic Modeling'].model_path = './requirements/fastopicFinetunedMulti.zip'
 
     if 'topicResults' not in st.session_state:
         st.session_state.topicResults = None
@@ -163,7 +162,8 @@ def main():
                     with st.spinner('Running topic modeling...'):
                         pipeline.named_steps['Preprocess Classification'].column = column
                         pipeline.named_steps['Classification'].column = column
-                        st.session_state.topicResults = pipeline.fit_transform(df)
+                        topicOutput = pipeline.fit_transform(df)
+                        st.session_state.topicResults = summarizer.fit_transform(topicOutput)
 
         st.divider()
 
@@ -171,7 +171,7 @@ def main():
             File ulasan <strong> harus </strong> memiliki kolom bernama <strong><i> content </i></strong> yang berisi ulasan dari aplikasi TJ: Transjakarta. Contoh <i> Template </i>:
         """, unsafe_allow_html=True)
 
-        st.image("https://cdn.discordapp.com/attachments/807597492941881354/1572798388267647076/Screenshot_2026-11-19_at_09.18.44.png?ex=6affae24&is=6afe5ca4&hm=37cbdbf2eb32f0b7733fda27599af8b1616f04b7abdb0d095e212136c775b042&")
+        st.image('requirements/example.png')
 
         st.download_button(
             label="Unduh Template File CSV",

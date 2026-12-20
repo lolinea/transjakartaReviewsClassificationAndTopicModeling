@@ -68,7 +68,7 @@ class IndoBERTClassifier(BaseEstimator, TransformerMixin):
     def __init__(
             self,
             classificationModel: str, 
-            column: str = 'content', 
+            column: str = 'preprocessedContent', 
             maxLength: int = 128, 
             device: str = None, 
             batchSize: int = 16
@@ -137,7 +137,7 @@ class TopicModeling(BaseEstimator, TransformerMixin):
         result = self.model.transform(datasetInput)
         k = result.shape[1]
 
-        topWordsList = [[word for word, _ in self.model.get_topic(i, num_top_words=5)] for i in range(k)]
+        topWordsList = [[word for word, _ in self.model.get_topic(i, num_top_words=15)] for i in range(k)]
         
         return self.model, topWordsList, result
 
@@ -160,7 +160,7 @@ class SummarizationLLM(BaseEstimator, TransformerMixin):
 
         k = docTopicDist.shape[1]
 
-        topicLabels = [", ".join([w for w, _ in model.get_topic(i, num_top_words=5)])
+        topicLabels = [", ".join([w for w, _ in model.get_topic(i, num_top_words=15)])
             for i in range(k)]
         topicWeights = docTopicDist.mean(axis=0)
         dominantTopics = np.argmax(docTopicDist, axis=1)
@@ -186,7 +186,7 @@ class SummarizationLLM(BaseEstimator, TransformerMixin):
                 {
                     'role': 'system',
                     'content': (
-                        'Buatkan rangkuman singkat (maksimal 5 kata) dari kata kunci yang diberikan. Data berupa ulasan negatif atau keluhan pengguna aplikasi Transjakarta, sehingga hasil rangkuman harus selalu menunjukkan masalah. Berikan judul berupa nama topik saja, tanpa tanda petik dan tanpa kata \'Judul:\' di awal.'
+                        'Buatkan rangkuman singkat (maksimal 5 kata) dari kata kunci yang diberikan. Data berupa ulasan negatif atau keluhan pengguna aplikasi Transjakarta, sehingga hasil rangkuman harus selalu menunjukkan masalah. Pastikan kata-kata yang digunakan hanya dengan bahasa Indonesias'
                     ),
                 },
                 {'role': 'user', 'content': f'Kata kunci: {key}'}
