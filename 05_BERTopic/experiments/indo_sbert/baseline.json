@@ -782,12 +782,11 @@
     },
     "nr_topics": 10,
     "evaluation": {
-        "cv_coherence": 0.4210695851802433,
-        "topic_diversity": 0.8333333333333334,
-        "topmost_tc": 0.48056804210564685,
-        "topmost_td": 0.8333333333333334,
-        "topmost_quality": 0.4004733684213724,
+        "cv_coherence": 0.41837978107258644,
+        "topic_diversity": 0.8222222222222222,
+        "quality": 0.34400115332634884,
         "outlier_percentage": 29.831144465290805,
-        "num_topics": 3
+        "num_topics": 3,
+        "top_n_words": 15
     }
 }

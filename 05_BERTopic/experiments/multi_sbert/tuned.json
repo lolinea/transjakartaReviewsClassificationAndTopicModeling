@@ -3,10 +3,10 @@
     "embedding_id": "multi_sbert",
     "random_state": 42,
     "umap_params": {
-        "n_neighbors": 10,
-        "n_components": 5,
+        "n_neighbors": 15,
+        "n_components": 15,
         "min_dist": 0.1,
-        "metric": "euclidean"
+        "metric": "cosine"
     },
     "hdbscan_params": {
         "min_cluster_size": 30,
@@ -782,12 +782,11 @@
     },
     "nr_topics": 10,
     "evaluation": {
-        "cv_coherence": 0.45837154505276007,
-        "topic_diversity": 0.7,
-        "topmost_tc": 0.4997947689878311,
-        "topmost_td": 0.5740740740740741,
-        "topmost_quality": 0.2869192192337549,
-        "outlier_percentage": 25.422138836772984,
-        "num_topics": 5
+        "cv_coherence": 0.40017885708372725,
+        "topic_diversity": 0.7166666666666667,
+        "quality": 0.2867948475766712,
+        "outlier_percentage": 9.193245778611631,
+        "num_topics": 4,
+        "top_n_words": 15
     }
 }

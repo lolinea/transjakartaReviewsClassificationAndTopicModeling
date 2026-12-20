@@ -76,9 +76,7 @@ def save_experiment_result(
 
         "cv": evaluation.get("cv_coherence"),
         "td": evaluation.get("topic_diversity"),
-        "topmost_tc": evaluation.get("topmost_tc"),
-        "topmost_td": evaluation.get("topmost_td"),
-        "topmost_quality": evaluation.get("topmost_quality"),
+        "quality": evaluation.get("quality"),
         "outlier_percentage": evaluation.get("outlier_percentage"),
         "num_topics": evaluation.get("num_topics")
     }
