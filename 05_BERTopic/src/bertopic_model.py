@@ -8,6 +8,7 @@ def build_bertopic_model(embedding_model,
                          hdbscan_params: dict,
                          vectorizer_params: dict,
                          nr_topics: int | str | None = 10,
+                         top_n_words: int = 15,
                          random_state: int = 42) -> BERTopic:
     """
     Build a BERTopic model.
@@ -27,6 +28,7 @@ def build_bertopic_model(embedding_model,
         hdbscan_model=hdbscan_model,
         vectorizer_model=vectorizer_model,
         nr_topics=nr_topics,
+        top_n_words=top_n_words,
         verbose=True
     )
 
