@@ -1,7 +1,6 @@
 import numpy as np
 from gensim.corpora import Dictionary
 from gensim.models.coherencemodel import CoherenceModel
-from topmost import eva
 
 def tokenize_documents(documents, vectorizer):
     """
@@ -57,31 +56,6 @@ def calculate_topic_diversity(topic_words):
 
     return len(unique_words) / total_words if total_words > 0 else 0
 
-def calculate_topmost_score(
-        documents,
-        tokenized_docs,
-        topic_words
-):
-    """
-    Calculate Topmost TC, TD, Quality score
-    """
-
-    space_strings = [" ".join(words) for words in topic_words]
-
-    td_score = eva._diversity(space_strings)
-    gensim_dict = Dictionary(tokenized_docs)
-    tc_score = eva._coherence(documents,
-                              list(gensim_dict.token2id.keys()),
-                              space_strings)
-
-    quality_score = tc_score * td_score
-
-    return {
-        "tc": tc_score,
-        "td": td_score,
-        "quality": quality_score
-    }
-
 def calculate_outlier_percentage(topics):
     """
     Calculate the percentage of outlier topics (-1) in the topic assignments.
@@ -111,15 +85,12 @@ def evaluate_bertopic(
 
     cv_coherence = calculate_cv_coherence(tokenized_docs, topic_words)
     topic_diversity = calculate_topic_diversity(topic_words)
-    topmost_scores = calculate_topmost_score(documents, tokenized_docs, topic_words)
     outlier_percentage = calculate_outlier_percentage(topics)
 
     return {
         "cv_coherence": cv_coherence,
         "topic_diversity": topic_diversity,
-        "topmost_tc": topmost_scores["tc"],
-        "topmost_td": topmost_scores["td"],
-        "topmost_quality": topmost_scores["quality"],
+        "quality": cv_coherence * topic_diversity,
         "outlier_percentage": outlier_percentage,
         "num_topics": len(topic_words),
         "top_n_words": top_n_words
