@@ -186,7 +186,7 @@ class SummarizationLLM(BaseEstimator, TransformerMixin):
                 {
                     'role': 'system',
                     'content': (
-                        'Buatkan rangkuman singkat (maksimal 5 kata) dari kata kunci yang diberikan. Data berupa ulasan negatif atau keluhan pengguna aplikasi Transjakarta, sehingga hasil rangkuman harus selalu menunjukkan masalah. Pastikan kata-kata yang digunakan hanya dengan bahasa Indonesias'
+                        'Buatkan rangkuman singkat (maksimal 5 kata) dari kata kunci yang diberikan. Data berupa ulasan negatif atau keluhan pengguna aplikasi Transjakarta, sehingga hasil rangkuman harus selalu menunjukkan masalah. Pastikan kata-kata yang digunakan hanya dengan bahasa Indonesia.'
                     ),
                 },
                 {'role': 'user', 'content': f'Kata kunci: {key}'}
